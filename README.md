@@ -86,6 +86,12 @@ loadScript({ version: 'v3' })
   });
 ```
 
+## Apple Pay (v3)
+
+v3 supports Apple Pay for partner-hosted checkout pages: a card/Apple Pay selector in the hosted iframe and an Apple Pay button on your page via `guestyTokenization.applePay`.
+
+See the [v3 integration guide](https://github.com/guestyorg/tokenization-js/wiki/v3-Integration) and [v3 API reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) for `applePay.isAvailable()`, `render({ applePayEnabled })`, `applePay.mount()`, the wallet token shape, and charging through the Booking Engine instant-charge API.
+
 ## TypeScript Support
 
 This package includes TypeScript type definitions for the Guesty Tokenization JS SDK. This includes types for the `window.guestyTokenization` namespace. We support projects using TypeScript versions >= 3.8.

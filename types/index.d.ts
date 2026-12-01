@@ -177,16 +177,24 @@ export interface GuestyTokenizationV3AchInitialValues
   csc?: never;
 }
 
+export type GuestyTokenizationV3SelectorPaymentMethod = 'card' | 'apple-pay';
+
 export interface GuestyTokenizationV3CardRenderOptions
   extends GuestyTokenizationV3BaseRenderOptions {
   paymentMethod?: 'card';
   initialValues?: GuestyTokenizationV3CardInitialValues;
+  applePayEnabled?: boolean;
+  onPaymentMethodChange?: (
+    method: GuestyTokenizationV3SelectorPaymentMethod
+  ) => void;
 }
 
 export interface GuestyTokenizationV3AchRenderOptions
   extends GuestyTokenizationV3BaseRenderOptions {
   paymentMethod: 'ach';
   initialValues?: GuestyTokenizationV3AchInitialValues;
+  applePayEnabled?: never;
+  onPaymentMethodChange?: never;
 }
 
 export type GuestyTokenizationV3RenderOptions =
@@ -279,6 +287,55 @@ export interface PaymentMethod {
   _id: string;
 }
 
+export interface ApplePayWalletTokenHeader {
+  ephemeralPublicKey: string;
+  publicKeyHash: string;
+  transactionId: string;
+}
+
+export interface ApplePayWalletToken {
+  type: 'APPLE_PAY';
+  token: {
+    version: string;
+    data: string;
+    signature: string;
+    header: ApplePayWalletTokenHeader;
+  };
+}
+
+export interface GuestyTokenizationV3ApplePayMountOptions {
+  containerId: string;
+  country: string;
+  currency: string;
+  total: {
+    label: string;
+    amount: string | number;
+    type?: 'final' | 'pending';
+  };
+  onAuthorized: (payload: {
+    walletToken: ApplePayWalletToken;
+  }) => void | Promise<void | boolean | { success?: boolean }>;
+  onCancel?: () => void;
+  onError?: (error: unknown) => void;
+  locale?: string;
+  buttonStyle?: Record<string, string>;
+  buttonType?: string;
+  initiativeContext?: string;
+  merchantId?: string;
+}
+
+export type GuestyTokenizationV3ApplePayMountResult =
+  | { available: false }
+  | {
+      available: true;
+      unmount: () => void;
+      update: (options?: {
+        country?: string;
+        currency?: string;
+        total?: GuestyTokenizationV3ApplePayMountOptions['total'];
+      }) => void;
+    };
+
 export interface GuestyTokenizationV1Namespace {
   render: (options: GuestyTokenizationV1RenderOptions) => Promise<void>;
   destroy: () => Promise<void>;
@@ -300,17 +357,31 @@ export interface GuestyTokenizationHandle3DSChallengeOptions {
   threeDSChallenge: Record<string, unknown>;
 }
 
+export interface GuestyTokenizationV3ApplePayNamespace {
+  isAvailable: (merchantId?: string) => Promise<boolean>;
+  mount: (
+    options: GuestyTokenizationV3ApplePayMountOptions
+  ) => Promise<GuestyTokenizationV3ApplePayMountResult>;
+}
+
 export interface GuestyTokenizationV3Namespace {
   render: (options: GuestyTokenizationV3RenderOptions) => Promise<void>;
-  destroy: () => Promise<void>;
-  submit: () => Promise<PaymentMethod>;
+  destroy: () => void;
   submit: (
-    payload: GuestyTokenizationV3SubmitPayload
+    payload?: GuestyTokenizationV3SubmitPayload | Record<string, never>
   ) => Promise<PaymentMethod>;
   validate: () => void;
   handle3DSChallenge: (
     options: GuestyTokenizationHandle3DSChallengeOptions
   ) => Promise<Record<string, unknown>>;
+  getSelectedPaymentMethod: () => GuestyTokenizationV3SelectorPaymentMethod;
+  validateApplePayMerchant: (options: {
+    validationURL: string;
+    initiativeContext: string;
+    requestId: string;
+  }) => Promise<Record<string, unknown>>;
+  cancelApplePayValidation: (options: { requestId: string }) => void;
+  applePay: GuestyTokenizationV3ApplePayNamespace;
 }
 
 export interface LoadScriptOptions {
