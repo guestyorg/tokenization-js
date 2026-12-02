@@ -326,7 +326,7 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
   disabled?: boolean;
   onBeforeStart?: () => boolean;
   initiativeContext?: string;
-  merchantId: string;
+  appleMerchantId: string;
 }
 
 export type GuestyTokenizationV3ApplePayMountResult =
@@ -364,7 +364,7 @@ export interface GuestyTokenizationHandle3DSChallengeOptions {
 }
 
 export interface GuestyTokenizationV3ApplePayNamespace {
-  isAvailable: (merchantId: string) => Promise<boolean>;
+  isAvailable: (appleMerchantId: string) => Promise<boolean>;
   mount: (
     options: GuestyTokenizationV3ApplePayMountOptions
   ) => Promise<GuestyTokenizationV3ApplePayMountResult>;

@@ -171,9 +171,9 @@ const onPaymentMethodChange = (method) => {
 
 Returns the current selector value: `'card'` or `'apple-pay'`.
 
-## `guestyTokenization.applePay.isAvailable(merchantId)`
+## `guestyTokenization.applePay.isAvailable(appleMerchantId)`
 
-Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay for the given `merchantId`. Resolves to `false` when `merchantId` is missing, on unsupported browsers, or when the script fails to load or times out. Only definitive answers are cached; a failed or timed-out check is retried on the next call.
+Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay for the given `appleMerchantId`. Resolves to `false` when `appleMerchantId` is missing, on unsupported browsers, or when the script fails to load or times out. Only definitive answers are cached; a failed or timed-out check is retried on the next call.
 
 ```js
 const canUseApplePay = await guestyTokenization.applePay.isAvailable(
@@ -185,7 +185,7 @@ const canUseApplePay = await guestyTokenization.applePay.isAvailable(
 
 Mounts Apple's official `<apple-pay-button>` in a container on your page and starts an Apple Pay session on tap. Call after `render()` so merchant validation can use the tokenization iframe.
 
-Resolves to `{ available: false }` when `merchantId` is missing or the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
+Resolves to `{ available: false }` when `appleMerchantId` is missing or the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
 
 | Option              | Required | Notes                                                                                                                           |
 | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -201,7 +201,7 @@ Resolves to `{ available: false }` when `merchantId` is missing or the device do
 | `disabled`          | No       | Disables the button without unmounting                                                                                          |
 | `onBeforeStart`     | No       | Return `false` to block the sheet (synchronous user-gesture safe validation)                                                    |
 | `initiativeContext` | No       | Defaults to `window.location.hostname` for merchant validation                                                                  |
-| `merchantId`        | Yes      | Apple Pay merchant identifier; use the same value passed as `appleMerchantId` to `render()`                                     |
+| `appleMerchantId`   | Yes      | Apple Pay merchant identifier; use the same value passed to `render()`                                                          |
 
 `update()` accepts optional `disabled`, `country`, `currency`, and `total`.
 

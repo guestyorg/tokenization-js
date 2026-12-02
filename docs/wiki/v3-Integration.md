@@ -124,7 +124,7 @@ const mountResult = await guestyTokenization.applePay.mount({
   country: 'US',
   currency: 'USD',
   total: { label: 'Total', amount: '250.00' },
-  merchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
+  appleMerchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onSubmit: async ({ walletToken }) => {
     const response = await fetch(
       'https://your-backend.example/checkout/instant-charge',

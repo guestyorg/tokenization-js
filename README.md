@@ -91,7 +91,7 @@ loadScript({ version: 'v3' })
 
 v3 supports Apple Pay for partner-hosted checkout pages: a card/Apple Pay selector in the hosted iframe and an Apple Pay button on your page via `guestyTokenization.applePay`.
 
-See the [v3 integration guide](https://github.com/guestyorg/tokenization-js/wiki/v3-Integration) and [v3 API reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) for `render({ applePayEnabled, appleMerchantId })`, `applePay.isAvailable(merchantId)`, `applePay.mount()`, the wallet token shape, and charging through the Booking Engine instant-charge API.
+See the [v3 integration guide](https://github.com/guestyorg/tokenization-js/wiki/v3-Integration) and [v3 API reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) for `render({ applePayEnabled, appleMerchantId })`, `applePay.isAvailable(appleMerchantId)`, `applePay.mount()`, the wallet token shape, and charging through the Booking Engine instant-charge API.
 
 ## TypeScript Support
 
