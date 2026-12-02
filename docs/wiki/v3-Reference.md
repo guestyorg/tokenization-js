@@ -21,6 +21,7 @@ Selects which payment method form to render.
 Defaults to `card`.
 
 Supported values:
+
 - `card`
 - `ach`
 
@@ -38,24 +39,24 @@ const onStatusChange = (isValid) => {
 
 An object containing style variables to apply to the form.
 
-| Variable              | Description                                        |
-|-----------------------|----------------------------------------------------|
-| `fontFamily`          | Font family used throughout the form               |
-| `fontSizeBase`        | Base font size used by typography tokens           |
-| `fontSizeMd`          | Font size used for regular text on the form        |
-| `fontSizeLg`          | Font size used for large text on the form          |
-| `fontWeightRegular`   | Font weight for regular text                       |
-| `fontWeightBold`      | Font weight for bold text                          |
-| `borderRadius`        | Border radius of the form input                    |
-| `inputHeight`         | Height of the form input                           |
-| `inputPadding`        | Padding of the form input                          |
-| `colorText`           | Primary text color used throughout the form        |
-| `colorTextError`      | Text color used for error messages                 |
-| `colorPlaceholder`    | Input placeholder color                            |
-| `colorBorder`         | Border color of the form input                     |
-| `colorBorderFocus`    | Border/focus ring color of the active form input   |
-| `colorFormBackground` | Background color of the form                       |
-| `colorInputBackground` | Background color of form inputs                   |
+| Variable               | Description                                      |
+| ---------------------- | ------------------------------------------------ |
+| `fontFamily`           | Font family used throughout the form             |
+| `fontSizeBase`         | Base font size used by typography tokens         |
+| `fontSizeMd`           | Font size used for regular text on the form      |
+| `fontSizeLg`           | Font size used for large text on the form        |
+| `fontWeightRegular`    | Font weight for regular text                     |
+| `fontWeightBold`       | Font weight for bold text                        |
+| `borderRadius`         | Border radius of the form input                  |
+| `inputHeight`          | Height of the form input                         |
+| `inputPadding`         | Padding of the form input                        |
+| `colorText`            | Primary text color used throughout the form      |
+| `colorTextError`       | Text color used for error messages               |
+| `colorPlaceholder`     | Input placeholder color                          |
+| `colorBorder`          | Border color of the form input                   |
+| `colorBorderFocus`     | Border/focus ring color of the active form input |
+| `colorFormBackground`  | Background color of the form                     |
+| `colorInputBackground` | Background color of form inputs                  |
 
 **`lang` (optional)**
 
@@ -150,7 +151,11 @@ Display PCI compliance note.
 
 **`applePayEnabled` (optional)**
 
-When `true`, the hosted form shows a card / Apple Pay selector. Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
+When `true`, the SDK resolves Apple Pay availability while the iframe loads and shows a card / Apple Pay selector only when the device can pay (`applePayEnabled` sent to the iframe is `requested && merchantId && available`). Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
+
+**`merchantId` (required when `applePayEnabled` is `true`)**
+
+Apple Pay merchant identifier used for the device capability check during `render()`. If omitted, Apple Pay is disabled and the form renders card-only.
 
 **`onPaymentMethodChange` (optional)**
 
@@ -180,20 +185,25 @@ Mounts Apple's official `<apple-pay-button>` in a container on your page and sta
 
 Resolves to `{ available: false }` when the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
 
-| Option | Required | Notes |
-|--------|----------|-------|
-| `containerId` | Yes | Host element for the button |
-| `country` | Yes | ISO 3166-1 alpha-2 (e.g. `'US'`) |
-| `currency` | Yes | ISO 4217 alpha-3 (e.g. `'USD'`) |
-| `total` | Yes | `{ label, amount, type? }` — `amount` as string or number |
-| `onAuthorized` | Yes | Called with `{ walletToken }` after the guest authorizes |
-| `onCancel` | No | Sheet dismissed |
-| `onError` | No | Validation or authorization error |
-| `locale` | No | e.g. `'en-US'` |
-| `initiativeContext` | No | Defaults to `window.location.hostname` for merchant validation |
-| `merchantId` | No | Defaults to Guesty's Amaryllis merchant ID |
+| Option              | Required | Notes                                                                                                                           |
+| ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `containerId`       | Yes      | Host element for the button                                                                                                     |
+| `country`           | Yes      | ISO 3166-1 alpha-2 (e.g. `'US'`)                                                                                                |
+| `currency`          | Yes      | ISO 4217 alpha-3 (e.g. `'USD'`)                                                                                                 |
+| `total`             | Yes      | `{ label, amount, type? }` — `amount` as string or number                                                                       |
+| `onSubmit`          | Yes      | Called with `{ walletToken }` after the guest authorizes; return `true` or resolve when charge `payment.status === 'SUCCEEDED'` |
+| `onCancel`          | No       | Sheet dismissed                                                                                                                 |
+| `onError`           | No       | Validation or authorization error                                                                                               |
+| `locale`            | No       | e.g. `'en-US'`                                                                                                                  |
+| `buttonTheme`       | No       | `'black' \| 'white' \| 'white-outline'` (default `'black'`)                                                                     |
+| `disabled`          | No       | Disables the button without unmounting                                                                                          |
+| `onBeforeStart`     | No       | Return `false` to block the sheet (synchronous user-gesture safe validation)                                                    |
+| `initiativeContext` | No       | Defaults to `window.location.hostname` for merchant validation                                                                  |
+| `merchantId`        | No       | Defaults to Guesty's Amaryllis merchant ID                                                                                      |
 
-While Apple Pay is selected in the iframe, `submit()` rejects. Complete payment with `onAuthorized` and your backend instant-charge call instead.
+`update()` accepts optional `disabled`, `country`, `currency`, and `total`.
+
+While Apple Pay is selected in the iframe, `submit()` rejects. Complete payment with `onSubmit` and your backend Booking Engine `instant-charge` call instead.
 
 ### Wallet token shape
 
@@ -271,23 +281,24 @@ With `quoteId` and `guest`:
 }
 ```
 
-| Field            | Required | Notes |
-|------------------|----------|-------|
-| `listingId`      | Yes*     | Required unless `apiVersion: 'v2'` |
-| `reservationId`  | One of   | Use when a reservation already exists |
-| `quoteId`        | One of   | Use when tokenizing in the context of a quote; requires `guest.firstName` and `guest.lastName` |
-| `amount`         | Yes      | Payment amount |
-| `currency`       | Yes      | Payment currency (e.g. `'USD'`) |
-| `guest`          | Conditional | Required when using `quoteId` |
-| `apiVersion`     | No       | `'v2'` or `'v3'` (default behavior is v3) |
-| `method`         | No       | `'verify'` (default) or `'verify_no_3ds'`. Use `'verify_no_3ds'` when tokenizing ahead of an instant charge — 3DS authentication is handled later during the charge via `handle3DSChallenge`, not at tokenization time. Applies with either `reservationId` or `quoteId`. |
+| Field           | Required    | Notes                                                                                                                                                                                                                                                                     |
+| --------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `listingId`     | Yes\*       | Required unless `apiVersion: 'v2'`                                                                                                                                                                                                                                        |
+| `reservationId` | One of      | Use when a reservation already exists                                                                                                                                                                                                                                     |
+| `quoteId`       | One of      | Use when tokenizing in the context of a quote; requires `guest.firstName` and `guest.lastName`                                                                                                                                                                            |
+| `amount`        | Yes         | Payment amount                                                                                                                                                                                                                                                            |
+| `currency`      | Yes         | Payment currency (e.g. `'USD'`)                                                                                                                                                                                                                                           |
+| `guest`         | Conditional | Required when using `quoteId`                                                                                                                                                                                                                                             |
+| `apiVersion`    | No          | `'v2'` or `'v3'` (default behavior is v3)                                                                                                                                                                                                                                 |
+| `method`        | No          | `'verify'` (default) or `'verify_no_3ds'`. Use `'verify_no_3ds'` when tokenizing ahead of an instant charge — 3DS authentication is handled later during the charge via `handle3DSChallenge`, not at tokenization time. Applies with either `reservationId` or `quoteId`. |
 
 ### ACH payload
 
 ACH submit payload is empty in SDK v3:
 
 ```js
-{}
+{
+}
 ```
 
 ## `guestyTokenization.destroy()`
@@ -321,6 +332,7 @@ await verifyPayment({ paymentId, threeDSResult: challengeResult });
 ### Errors
 
 The Promise rejects when:
+
 - The user dismisses the challenge (`3DS authentication cancelled`)
 - Authentication fails (`3DS authentication failed`)
 - Authentication times out (`3DS authentication timeout`)

@@ -7,7 +7,10 @@ Add a script tag to your application `head` or `body`.
 This loads the `guestyTokenization` object to the global `window` scope of the browser.
 
 ```html
-<script src="https://pay.guesty.com/tokenization/v3/init.js"></script>
+<script
+  src="https://pay.guesty.com/tokenization/v3/init.js"
+  data-preload-apple-pay="true"
+></script>
 ```
 
 ### Use it as an ES Module
@@ -22,7 +25,10 @@ npm install @guestyorg/tokenization-js
 import { loadScript } from '@guestyorg/tokenization-js';
 
 try {
-  const guestyTokenization = await loadScript({ version: 'v3' });
+  const guestyTokenization = await loadScript({
+    version: 'v3',
+    preloadApplePay: true,
+  });
   // Guesty Tokenization JS SDK is loaded and ready to use
 } catch (error) {
   console.error('Failed to load the Guesty Tokenization JS SDK script', error);
@@ -77,7 +83,10 @@ const challengeResult = await guestyTokenization.handle3DSChallenge({
 });
 
 // Pass the result to your backend to finish authorization
-await verifyPayment({ paymentId: paymentResponse.payment._id, threeDSResult: challengeResult });
+await verifyPayment({
+  paymentId: paymentResponse.payment._id,
+  threeDSResult: challengeResult,
+});
 ```
 
 When you are done, call `guestyTokenization.destroy()`.
@@ -86,13 +95,9 @@ See [Reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) 
 
 ## Apple Pay checkout
 
-1. Confirm device support (optional but recommended so non-Apple browsers do not show an unusable Apple Pay tab):
+Optional: call `loadScript({ version: 'v3', preloadApplePay: true })` (or add `data-preload-apple-pay="true"` on the v3 script tag) so Apple's Pay JS downloads in parallel with Guesty's `init.js`.
 
-```js
-const applePayAvailable = await guestyTokenization.applePay.isAvailable();
-```
-
-2. Render the hosted form with the selector:
+1. Render the hosted form with the selector. When `applePayEnabled: true` and a `merchantId` is passed, the SDK resolves device availability in parallel with the iframe load and only enables the Apple Pay tab when the device can pay. Without `merchantId`, Apple Pay stays disabled:
 
 ```html
 <div id="guesty-tokenization-container"></div>
@@ -103,14 +108,15 @@ const applePayAvailable = await guestyTokenization.applePay.isAvailable();
 await guestyTokenization.render({
   containerId: 'guesty-tokenization-container',
   providerId: 'YOUR_PAYMENT_PROVIDER_ID',
-  applePayEnabled: applePayAvailable,
+  applePayEnabled: true,
+  merchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onPaymentMethodChange: (method) => {
     // toggle your own UI between card submit and Apple Pay button
   },
 });
 ```
 
-3. Mount the Apple Pay button on your page when the guest selects Apple Pay:
+2. Mount the Apple Pay button on your page when the guest selects Apple Pay:
 
 ```js
 const mountResult = await guestyTokenization.applePay.mount({
@@ -118,18 +124,26 @@ const mountResult = await guestyTokenization.applePay.mount({
   country: 'US',
   currency: 'USD',
   total: { label: 'Total', amount: '250.00' },
-  onAuthorized: async ({ walletToken }) => {
-    await fetch(`/reservations/quotes/${quoteId}/instant-charge`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        paymentType: 'applePay',
-        walletToken,
-        listingId: 'LISTING_ID',
-        amount: 250,
-        currency: 'USD',
-      }),
-    });
+  onSubmit: async ({ walletToken }) => {
+    const response = await fetch(
+      'https://your-backend.example/checkout/instant-charge',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          quoteId: 'QUOTE_ID',
+          ratePlanId: 'RATE_PLAN_ID',
+          guest: { firstName: 'John', lastName: 'Doe' },
+          policy: {
+            /* cancellation policy from your quote */
+          },
+          paymentType: 'applePay',
+          walletToken,
+        }),
+      }
+    );
+    const { payment } = await response.json();
+    return response.ok && payment?.status === 'SUCCEEDED';
   },
   onCancel: () => {},
   onError: (err) => console.error(err),
@@ -141,6 +155,6 @@ if (mountResult.available) {
 }
 ```
 
-4. Call `guestyTokenization.destroy()` to tear down the iframe, pending Apple Pay validation, and any mounted button.
+3. Call `guestyTokenization.destroy()` to tear down the iframe, pending Apple Pay validation, and any mounted button.
 
 Operational setup (domain registration, association file, account enablement) is described in [v3 Reference — Apple Pay prerequisites](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference#apple-pay-prerequisites).

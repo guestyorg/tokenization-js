@@ -184,6 +184,7 @@ export interface GuestyTokenizationV3CardRenderOptions
   paymentMethod?: 'card';
   initialValues?: GuestyTokenizationV3CardInitialValues;
   applePayEnabled?: boolean;
+  merchantId?: string;
   onPaymentMethodChange?: (
     method: GuestyTokenizationV3SelectorPaymentMethod
   ) => void;
@@ -194,6 +195,7 @@ export interface GuestyTokenizationV3AchRenderOptions
   paymentMethod: 'ach';
   initialValues?: GuestyTokenizationV3AchInitialValues;
   applePayEnabled?: never;
+  merchantId?: never;
   onPaymentMethodChange?: never;
 }
 
@@ -312,7 +314,7 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
     amount: string | number;
     type?: 'final' | 'pending';
   };
-  onAuthorized: (payload: {
+  onSubmit: (payload: {
     walletToken: ApplePayWalletToken;
   }) => void | Promise<void | boolean | { success?: boolean }>;
   onCancel?: () => void;
@@ -320,6 +322,9 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
   locale?: string;
   buttonStyle?: Record<string, string>;
   buttonType?: string;
+  buttonTheme?: 'black' | 'white' | 'white-outline';
+  disabled?: boolean;
+  onBeforeStart?: () => boolean;
   initiativeContext?: string;
   merchantId?: string;
 }
@@ -333,6 +338,7 @@ export type GuestyTokenizationV3ApplePayMountResult =
         country?: string;
         currency?: string;
         total?: GuestyTokenizationV3ApplePayMountOptions['total'];
+        disabled?: boolean;
       }) => void;
     };
 
@@ -375,18 +381,13 @@ export interface GuestyTokenizationV3Namespace {
     options: GuestyTokenizationHandle3DSChallengeOptions
   ) => Promise<Record<string, unknown>>;
   getSelectedPaymentMethod: () => GuestyTokenizationV3SelectorPaymentMethod;
-  validateApplePayMerchant: (options: {
-    validationURL: string;
-    initiativeContext: string;
-    requestId: string;
-  }) => Promise<Record<string, unknown>>;
-  cancelApplePayValidation: (options: { requestId: string }) => void;
   applePay: GuestyTokenizationV3ApplePayNamespace;
 }
 
 export interface LoadScriptOptions {
   sandbox?: boolean;
   version?: 'v1' | 'v2' | 'v3';
+  preloadApplePay?: boolean;
 }
 
 type NamespaceBasedOnVersion<T extends LoadScriptOptions['version']> =
