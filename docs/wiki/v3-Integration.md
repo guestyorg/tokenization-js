@@ -97,7 +97,7 @@ See [Reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) 
 
 Optional: call `loadScript({ version: 'v3', preloadApplePay: true })` (or add `data-preload-apple-pay="true"` on the v3 script tag) so Apple's Pay JS downloads in parallel with Guesty's `init.js`.
 
-1. Render the hosted form with the selector. When `applePayEnabled: true` and a `merchantId` is passed, the SDK resolves device availability in parallel with the iframe load and only enables the Apple Pay tab when the device can pay. Without `merchantId`, Apple Pay stays disabled:
+1. Render the hosted form with the selector. When `applePayEnabled: true` and an `appleMerchantId` is passed, the SDK resolves device availability in parallel with the iframe load and only enables the Apple Pay tab when the device can pay. Without `appleMerchantId`, Apple Pay stays disabled:
 
 ```html
 <div id="guesty-tokenization-container"></div>
@@ -109,7 +109,7 @@ await guestyTokenization.render({
   containerId: 'guesty-tokenization-container',
   providerId: 'YOUR_PAYMENT_PROVIDER_ID',
   applePayEnabled: true,
-  merchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
+  appleMerchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onPaymentMethodChange: (method) => {
     // toggle your own UI between card submit and Apple Pay button
   },
@@ -124,6 +124,7 @@ const mountResult = await guestyTokenization.applePay.mount({
   country: 'US',
   currency: 'USD',
   total: { label: 'Total', amount: '250.00' },
+  merchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onSubmit: async ({ walletToken }) => {
     const response = await fetch(
       'https://your-backend.example/checkout/instant-charge',

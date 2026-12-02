@@ -8,17 +8,7 @@ export const preloadApplePayScript = (): void => {
     return;
   }
 
-  const existing = findApplePayScriptElement();
-
-  if (
-    existing &&
-    (existing.getAttribute('data-loaded') === 'true' ||
-      existing.getAttribute('data-error') === 'true')
-  ) {
-    return;
-  }
-
-  if (existing) {
+  if (findApplePayScriptElement()) {
     return;
   }
 

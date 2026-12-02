@@ -151,9 +151,9 @@ Display PCI compliance note.
 
 **`applePayEnabled` (optional)**
 
-When `true`, the SDK resolves Apple Pay availability while the iframe loads and shows a card / Apple Pay selector only when the device can pay (`applePayEnabled` sent to the iframe is `requested && merchantId && available`). Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
+When `true`, the SDK resolves Apple Pay availability while the iframe loads and shows a card / Apple Pay selector only when the device can pay (`applePayEnabled` sent to the iframe is `requested && appleMerchantId && available`). Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
 
-**`merchantId` (required when `applePayEnabled` is `true`)**
+**`appleMerchantId` (required when `applePayEnabled` is `true`)**
 
 Apple Pay merchant identifier used for the device capability check during `render()`. If omitted, Apple Pay is disabled and the form renders card-only.
 
@@ -171,19 +171,21 @@ const onPaymentMethodChange = (method) => {
 
 Returns the current selector value: `'card'` or `'apple-pay'`.
 
-## `guestyTokenization.applePay.isAvailable(merchantId?)`
+## `guestyTokenization.applePay.isAvailable(merchantId)`
 
-Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay. Resolves to `false` on unsupported browsers or when the script fails to load. Optional `merchantId` defaults to Guesty's Amaryllis merchant identifier.
+Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay for the given `merchantId`. Resolves to `false` when `merchantId` is missing, on unsupported browsers, or when the script fails to load or times out. Only definitive answers are cached; a failed or timed-out check is retried on the next call.
 
 ```js
-const canUseApplePay = await guestyTokenization.applePay.isAvailable();
+const canUseApplePay = await guestyTokenization.applePay.isAvailable(
+  'YOUR_APPLE_PAY_MERCHANT_ID'
+);
 ```
 
 ## `guestyTokenization.applePay.mount(options)`
 
 Mounts Apple's official `<apple-pay-button>` in a container on your page and starts an Apple Pay session on tap. Call after `render()` so merchant validation can use the tokenization iframe.
 
-Resolves to `{ available: false }` when the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
+Resolves to `{ available: false }` when `merchantId` is missing or the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
 
 | Option              | Required | Notes                                                                                                                           |
 | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -199,7 +201,7 @@ Resolves to `{ available: false }` when the device does not support Apple Pay, o
 | `disabled`          | No       | Disables the button without unmounting                                                                                          |
 | `onBeforeStart`     | No       | Return `false` to block the sheet (synchronous user-gesture safe validation)                                                    |
 | `initiativeContext` | No       | Defaults to `window.location.hostname` for merchant validation                                                                  |
-| `merchantId`        | No       | Defaults to Guesty's Amaryllis merchant ID                                                                                      |
+| `merchantId`        | Yes      | Apple Pay merchant identifier; use the same value passed as `appleMerchantId` to `render()`                                     |
 
 `update()` accepts optional `disabled`, `country`, `currency`, and `total`.
 
