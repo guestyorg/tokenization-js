@@ -7,10 +7,7 @@ Add a script tag to your application `head` or `body`.
 This loads the `guestyTokenization` object to the global `window` scope of the browser.
 
 ```html
-<script
-  src="https://pay.guesty.com/tokenization/v3/init.js"
-  data-preload-apple-pay="true"
-></script>
+<script src="https://pay.guesty.com/tokenization/v3/init.js"></script>
 ```
 
 ### Use it as an ES Module
@@ -25,10 +22,7 @@ npm install @guestyorg/tokenization-js
 import { loadScript } from '@guestyorg/tokenization-js';
 
 try {
-  const guestyTokenization = await loadScript({
-    version: 'v3',
-    preloadApplePay: true,
-  });
+  const guestyTokenization = await loadScript({ version: 'v3' });
   // Guesty Tokenization JS SDK is loaded and ready to use
 } catch (error) {
   console.error('Failed to load the Guesty Tokenization JS SDK script', error);
@@ -95,7 +89,21 @@ See [Reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) 
 
 ## Apple Pay checkout
 
-Optional: call `loadScript({ version: 'v3', preloadApplePay: true })` (or add `data-preload-apple-pay="true"` on the v3 script tag) so Apple's Pay JS downloads in parallel with Guesty's `init.js`.
+Optional: preload Apple's Pay JS in parallel with Guesty's `init.js` when the page offers Apple Pay:
+
+```html
+<script
+  src="https://pay.guesty.com/tokenization/v3/init.js"
+  data-preload-apple-pay="true"
+></script>
+```
+
+```js
+const guestyTokenization = await loadScript({
+  version: 'v3',
+  preloadApplePay: true,
+});
+```
 
 1. Render the hosted form with the selector. When `applePayEnabled: true` and an `appleMerchantId` is passed, the SDK resolves device availability in parallel with the iframe load and only enables the Apple Pay tab when the device can pay. Without `appleMerchantId`, Apple Pay stays disabled:
 

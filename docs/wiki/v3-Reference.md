@@ -198,6 +198,8 @@ Resolves to `{ available: false }` when `appleMerchantId` is missing or the devi
 | `onError`           | No       | Validation or authorization error                                                                                               |
 | `locale`            | No       | e.g. `'en-US'`                                                                                                                  |
 | `buttonTheme`       | No       | `'black' \| 'white' \| 'white-outline'` (default `'black'`)                                                                     |
+| `buttonType`        | No       | Apple Pay button type, e.g. `'pay'`, `'buy'`, `'book'`, `'check-out'` (default `'pay'`)                                         |
+| `buttonStyle`       | No       | Inline CSS overrides merged into the default button style, e.g. `{ '--apple-pay-button-height': '48px' }`                       |
 | `disabled`          | No       | Disables the button without unmounting                                                                                          |
 | `onBeforeStart`     | No       | Return `false` to block the sheet (synchronous user-gesture safe validation)                                                    |
 | `initiativeContext` | No       | Defaults to `window.location.hostname` for merchant validation                                                                  |
@@ -305,7 +307,7 @@ ACH submit payload is empty in SDK v3:
 
 ## `guestyTokenization.destroy()`
 
-Destroys the iframe and removes it from the DOM. Removes all event listeners and clears any in-progress 3DS challenge state.
+Destroys the iframe and removes it from the DOM. Removes all event listeners and clears any in-progress 3DS challenge state. Also unmounts the Apple Pay button mounted with `applePay.mount()` and cancels any pending Apple Pay merchant validation.
 
 ## `guestyTokenization.handle3DSChallenge(options)`
 
