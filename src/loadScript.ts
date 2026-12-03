@@ -1,4 +1,8 @@
-import { findScriptElement, injectScriptElement } from './utils';
+import {
+  findScriptElement,
+  injectScriptElement,
+  preloadApplePayScript,
+} from './utils';
 import {
   clearMismatchedNamespace,
   namespaceMatchesVersion,
@@ -14,6 +18,10 @@ export const loadScript = (options: LoadScriptOptions = {}) => {
   const version = options.version ?? 'v1';
   const sandbox = options.sandbox ?? false;
   const scriptUrl = `https://pay.guesty.com/tokenization/${version}/init.js`;
+
+  if (version === 'v3' && options.preloadApplePay) {
+    preloadApplePayScript();
+  }
 
   const existingScript = findScriptElement(scriptUrl, sandbox);
   const existingNamespace = window[NAMESPACE];

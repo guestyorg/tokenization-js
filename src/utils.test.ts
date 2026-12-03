@@ -1,4 +1,9 @@
-import { findScriptElement, injectScriptElement } from './utils';
+import { APPLE_PAY_SDK_URL } from './constants';
+import {
+  findScriptElement,
+  injectScriptElement,
+  preloadApplePayScript,
+} from './utils';
 
 describe('findScriptElement', () => {
   it('should return null if no script element is found', () => {
@@ -79,5 +84,38 @@ describe('injectScriptElement', () => {
     expect(script.getAttribute('data-env')).toBe('sandbox');
     expect(script.onerror).toBe(onError);
     expect(script.onload).toBe(onSuccess);
+  });
+});
+
+describe('preloadApplePayScript', () => {
+  beforeEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  it('should inject the Apple Pay SDK script once', () => {
+    preloadApplePayScript();
+    preloadApplePayScript();
+
+    const script = document.querySelector(
+      `script[src="${APPLE_PAY_SDK_URL}"]`
+    ) as HTMLScriptElement | null;
+    if (!script) {
+      throw new Error('Apple Pay script not found');
+    }
+    expect(script.async).toBe(true);
+    expect(script.crossOrigin).toBe('anonymous');
+  });
+
+  it('should not inject again after load or error markers', () => {
+    const script = document.createElement('script');
+    script.src = APPLE_PAY_SDK_URL;
+    script.setAttribute('data-error', 'true');
+    document.head.appendChild(script);
+
+    preloadApplePayScript();
+
+    expect(
+      document.querySelectorAll(`script[src="${APPLE_PAY_SDK_URL}"]`)
+    ).toHaveLength(1);
   });
 });

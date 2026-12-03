@@ -1,3 +1,30 @@
+import { APPLE_PAY_SDK_URL } from './constants';
+
+export const findApplePayScriptElement = () =>
+  document.querySelector(`script[src="${APPLE_PAY_SDK_URL}"]`);
+
+export const preloadApplePayScript = (): void => {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  if (findApplePayScriptElement()) {
+    return;
+  }
+
+  const script = document.createElement('script');
+  script.src = APPLE_PAY_SDK_URL;
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.onload = () => {
+    script.setAttribute('data-loaded', 'true');
+  };
+  script.onerror = () => {
+    script.setAttribute('data-error', 'true');
+  };
+  document.head.append(script);
+};
+
 export const findScriptElement = (url: string, sandbox = false) => {
   const scripts = document.querySelectorAll(`script[src="${url}"]`);
 

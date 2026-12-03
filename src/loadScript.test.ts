@@ -1,10 +1,12 @@
 import { loadScript } from './loadScript';
+import { APPLE_PAY_SDK_URL } from './constants';
 import * as utils from './utils';
 
 const NAMESPACE = 'guestyTokenization';
 
 describe('loadScript', () => {
   const injectScriptElementSpy = jest.spyOn(utils, 'injectScriptElement');
+  const preloadApplePayScriptSpy = jest.spyOn(utils, 'preloadApplePayScript');
   const guestyTokenizationMock = {
     render: jest.fn(),
     destroy: jest.fn(),
@@ -23,6 +25,7 @@ describe('loadScript', () => {
 
   afterEach(() => {
     injectScriptElementSpy.mockClear();
+    preloadApplePayScriptSpy.mockClear();
     delete window[NAMESPACE];
   });
 
@@ -195,5 +198,82 @@ describe('loadScript', () => {
     await expect(loadScript()).rejects.toEqual(
       new Error('Guesty Tokenization is not available')
     );
+  });
+
+  it('should preload Apple Pay when requested for v3 without blocking loadScript', async () => {
+    document.head.innerHTML = `<script src="https://pay.guesty.com/tokenization/v3/init.js"></script>`;
+    window[NAMESPACE] = guestyTokenizationV3Mock;
+
+    const response = await loadScript({
+      version: 'v3',
+      preloadApplePay: true,
+    });
+
+    expect(preloadApplePayScriptSpy).toHaveBeenCalled();
+    expect(injectScriptElementSpy).not.toHaveBeenCalled();
+    expect(response).toEqual(guestyTokenizationV3Mock);
+  });
+
+  it('should not preload Apple Pay for v1', async () => {
+    injectScriptElementSpy.mockImplementation(
+      ({ onSuccess }: utils.InjectScriptElementOptions) => {
+        window[NAMESPACE] = guestyTokenizationMock;
+        process.nextTick(() => onSuccess());
+      }
+    );
+
+    await loadScript({ version: 'v1', preloadApplePay: true });
+
+    expect(preloadApplePayScriptSpy).not.toHaveBeenCalled();
+    expect(
+      document.querySelector(`script[src="${APPLE_PAY_SDK_URL}"]`)
+    ).toBeNull();
+  });
+
+  it('should preload Apple Pay on a fresh v3 load', async () => {
+    injectScriptElementSpy.mockImplementation(
+      ({ onSuccess }: utils.InjectScriptElementOptions) => {
+        window[NAMESPACE] = guestyTokenizationV3Mock;
+        process.nextTick(() => onSuccess());
+      }
+    );
+
+    const response = await loadScript({
+      version: 'v3',
+      preloadApplePay: true,
+    });
+
+    expect(preloadApplePayScriptSpy).toHaveBeenCalledTimes(1);
+    expect(injectScriptElementSpy).toHaveBeenCalled();
+    expect(response).toEqual(guestyTokenizationV3Mock);
+  });
+
+  it('should not preload Apple Pay for v2', async () => {
+    injectScriptElementSpy.mockImplementation(
+      ({ onSuccess }: utils.InjectScriptElementOptions) => {
+        window[NAMESPACE] = guestyTokenizationMock;
+        process.nextTick(() => onSuccess());
+      }
+    );
+
+    await loadScript({ version: 'v2', preloadApplePay: true });
+
+    expect(preloadApplePayScriptSpy).not.toHaveBeenCalled();
+  });
+
+  it('should not preload Apple Pay for v3 when preloadApplePay is false', async () => {
+    injectScriptElementSpy.mockImplementation(
+      ({ onSuccess }: utils.InjectScriptElementOptions) => {
+        window[NAMESPACE] = guestyTokenizationV3Mock;
+        process.nextTick(() => onSuccess());
+      }
+    );
+
+    await loadScript({ version: 'v3', preloadApplePay: false });
+
+    expect(preloadApplePayScriptSpy).not.toHaveBeenCalled();
+    expect(
+      document.querySelector(`script[src="${APPLE_PAY_SDK_URL}"]`)
+    ).toBeNull();
   });
 });
