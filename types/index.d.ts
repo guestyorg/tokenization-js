@@ -37,6 +37,11 @@ export interface GuestyTokenizationV3Styles {
   colorBorderFocus?: string;
   colorFormBackground?: string;
   colorInputBackground?: string;
+  colorPaymentMethodBackground?: string;
+  colorPaymentMethodBackgroundSelected?: string;
+  colorPaymentMethodBorder?: string;
+  colorPaymentMethodBorderSelected?: string;
+  paymentMethodBorderRadius?: number;
   // Explicitly unsupported in v3.
   mobileBreakpoint?: never;
   colorBorderError?: never;

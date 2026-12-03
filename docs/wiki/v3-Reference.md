@@ -39,24 +39,29 @@ const onStatusChange = (isValid) => {
 
 An object containing style variables to apply to the form.
 
-| Variable               | Description                                      |
-| ---------------------- | ------------------------------------------------ |
-| `fontFamily`           | Font family used throughout the form             |
-| `fontSizeBase`         | Base font size used by typography tokens         |
-| `fontSizeMd`           | Font size used for regular text on the form      |
-| `fontSizeLg`           | Font size used for large text on the form        |
-| `fontWeightRegular`    | Font weight for regular text                     |
-| `fontWeightBold`       | Font weight for bold text                        |
-| `borderRadius`         | Border radius of the form input                  |
-| `inputHeight`          | Height of the form input                         |
-| `inputPadding`         | Padding of the form input                        |
-| `colorText`            | Primary text color used throughout the form      |
-| `colorTextError`       | Text color used for error messages               |
-| `colorPlaceholder`     | Input placeholder color                          |
-| `colorBorder`          | Border color of the form input                   |
-| `colorBorderFocus`     | Border/focus ring color of the active form input |
-| `colorFormBackground`  | Background color of the form                     |
-| `colorInputBackground` | Background color of form inputs                  |
+| Variable                               | Description                                            |
+| -------------------------------------- | ------------------------------------------------------ |
+| `fontFamily`                           | Font family used throughout the form                   |
+| `fontSizeBase`                         | Base font size used by typography tokens               |
+| `fontSizeMd`                           | Font size used for regular text on the form            |
+| `fontSizeLg`                           | Font size used for large text on the form              |
+| `fontWeightRegular`                    | Font weight for regular text                           |
+| `fontWeightBold`                       | Font weight for bold text                              |
+| `borderRadius`                         | Border radius of the form input                        |
+| `inputHeight`                          | Height of the form input                               |
+| `inputPadding`                         | Padding of the form input                              |
+| `colorText`                            | Primary text color used throughout the form            |
+| `colorTextError`                       | Text color used for error messages                     |
+| `colorPlaceholder`                     | Input placeholder color                                |
+| `colorBorder`                          | Border color of the form input                         |
+| `colorBorderFocus`                     | Border/focus ring color of the active form input       |
+| `colorFormBackground`                  | Background color of the form                           |
+| `colorInputBackground`                 | Background color of form inputs                        |
+| `colorPaymentMethodBackground`         | Background color of the payment method options         |
+| `colorPaymentMethodBackgroundSelected` | Background color of the selected payment method option |
+| `colorPaymentMethodBorder`             | Border color of the payment method options             |
+| `colorPaymentMethodBorderSelected`     | Border color of the selected payment method option     |
+| `paymentMethodBorderRadius`            | Border radius of the payment method options            |
 
 **`lang` (optional)**
 
