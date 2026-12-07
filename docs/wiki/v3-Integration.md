@@ -105,7 +105,7 @@ const guestyTokenization = await loadScript({
 });
 ```
 
-1. Render the hosted form with the selector. When `applePayEnabled: true` and an `appleMerchantId` is passed, the SDK resolves device availability in parallel with the iframe load and only enables the Apple Pay tab when the device can pay. Without `appleMerchantId`, Apple Pay stays disabled:
+1. Render the hosted form with the selector. When `applePayEnabled: true`, the SDK uses the Apple Pay merchant identifier configured on the payment provider, resolves device availability once the iframe loads, and only enables the Apple Pay tab when the device can pay. If the payment provider has no Apple Pay merchant identifier, Apple Pay stays disabled:
 
 ```html
 <div id="guesty-tokenization-container"></div>
@@ -117,7 +117,6 @@ await guestyTokenization.render({
   containerId: 'guesty-tokenization-container',
   providerId: 'YOUR_PAYMENT_PROVIDER_ID',
   applePayEnabled: true,
-  appleMerchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onPaymentMethodChange: (method) => {
     // toggle your own UI between card submit and Apple Pay button
   },
@@ -132,7 +131,6 @@ const mountResult = await guestyTokenization.applePay.mount({
   country: 'US',
   currency: 'USD',
   total: { label: 'Total', amount: '250.00' },
-  appleMerchantId: 'YOUR_APPLE_PAY_MERCHANT_ID',
   onSubmit: async ({ walletToken }) => {
     const response = await fetch(
       'https://your-backend.example/checkout/instant-charge',

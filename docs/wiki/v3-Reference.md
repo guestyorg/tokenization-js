@@ -156,11 +156,7 @@ Display PCI compliance note.
 
 **`applePayEnabled` (optional)**
 
-When `true`, the SDK resolves Apple Pay availability while the iframe loads and shows a card / Apple Pay selector only when the device can pay (`applePayEnabled` sent to the iframe is `requested && appleMerchantId && available`). Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
-
-**`appleMerchantId` (required when `applePayEnabled` is `true`)**
-
-Apple Pay merchant identifier used for the device capability check during `render()`. If omitted, Apple Pay is disabled and the form renders card-only.
+When `true`, the SDK resolves Apple Pay availability once the iframe loads, using the Apple Pay merchant identifier configured on the payment provider, and shows a card / Apple Pay selector only when the device can pay (`applePayEnabled` sent to the iframe is `requested && providerHasApplePay && available`). If the payment provider has no Apple Pay merchant identifier, Apple Pay is disabled and the form renders card-only. Defaults to `false`. Only supported with `paymentMethod: 'card'` (not `ach`).
 
 **`onPaymentMethodChange` (optional)**
 
@@ -176,21 +172,19 @@ const onPaymentMethodChange = (method) => {
 
 Returns the current selector value: `'card'` or `'apple-pay'`.
 
-## `guestyTokenization.applePay.isAvailable(appleMerchantId)`
+## `guestyTokenization.applePay.isAvailable()`
 
-Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay for the given `appleMerchantId`. Resolves to `false` when `appleMerchantId` is missing, on unsupported browsers, or when the script fails to load or times out. Only definitive answers are cached; a failed or timed-out check is retried on the next call.
+Loads Apple's Pay JS (once per page) and resolves whether the device can show Apple Pay for the payment provider passed to the last `render()`. Resolves to `false` before `render()`, after `destroy()`, when the payment provider has no Apple Pay merchant identifier, on unsupported browsers, or when the script fails to load or times out. Only definitive answers are cached; a failed or timed-out check is retried on the next call.
 
 ```js
-const canUseApplePay = await guestyTokenization.applePay.isAvailable(
-  'YOUR_APPLE_PAY_MERCHANT_ID'
-);
+const canUseApplePay = await guestyTokenization.applePay.isAvailable();
 ```
 
 ## `guestyTokenization.applePay.mount(options)`
 
 Mounts Apple's official `<apple-pay-button>` in a container on your page and starts an Apple Pay session on tap. Call after `render()` so merchant validation can use the tokenization iframe.
 
-Resolves to `{ available: false }` when `appleMerchantId` is missing or the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
+Resolves to `{ available: false }` when the payment provider has no Apple Pay merchant identifier, `render()` wasn't called, or the device does not support Apple Pay, or `{ available: true, unmount, update }` on success.
 
 | Option              | Required | Notes                                                                                                                           |
 | ------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -208,7 +202,6 @@ Resolves to `{ available: false }` when `appleMerchantId` is missing or the devi
 | `disabled`          | No       | Disables the button without unmounting                                                                                          |
 | `onBeforeStart`     | No       | Return `false` to block the sheet (synchronous user-gesture safe validation)                                                    |
 | `initiativeContext` | No       | Defaults to `window.location.hostname` for merchant validation                                                                  |
-| `appleMerchantId`   | Yes      | Apple Pay merchant identifier; use the same value passed to `render()`                                                          |
 
 `update()` accepts optional `disabled`, `country`, `currency`, and `total`.
 

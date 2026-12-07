@@ -189,7 +189,6 @@ export interface GuestyTokenizationV3CardRenderOptions
   paymentMethod?: 'card';
   initialValues?: GuestyTokenizationV3CardInitialValues;
   applePayEnabled?: boolean;
-  appleMerchantId?: string;
   onPaymentMethodChange?: (
     method: GuestyTokenizationV3SelectorPaymentMethod
   ) => void;
@@ -200,7 +199,6 @@ export interface GuestyTokenizationV3AchRenderOptions
   paymentMethod: 'ach';
   initialValues?: GuestyTokenizationV3AchInitialValues;
   applePayEnabled?: never;
-  appleMerchantId?: never;
   onPaymentMethodChange?: never;
 }
 
@@ -331,7 +329,6 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
   disabled?: boolean;
   onBeforeStart?: () => boolean;
   initiativeContext?: string;
-  appleMerchantId: string;
 }
 
 export type GuestyTokenizationV3ApplePayMountResult =
@@ -369,7 +366,7 @@ export interface GuestyTokenizationHandle3DSChallengeOptions {
 }
 
 export interface GuestyTokenizationV3ApplePayNamespace {
-  isAvailable: (appleMerchantId: string) => Promise<boolean>;
+  isAvailable: () => Promise<boolean>;
   mount: (
     options: GuestyTokenizationV3ApplePayMountOptions
   ) => Promise<GuestyTokenizationV3ApplePayMountResult>;
