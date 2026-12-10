@@ -2,6 +2,7 @@ import {
   findScriptElement,
   injectScriptElement,
   preloadApplePayScript,
+  preloadGooglePayScript,
 } from './utils';
 import {
   clearMismatchedNamespace,
@@ -21,6 +22,10 @@ export const loadScript = (options: LoadScriptOptions = {}) => {
 
   if (version === 'v3' && options.preloadApplePay) {
     preloadApplePayScript();
+  }
+
+  if (version === 'v3' && options.preloadGooglePay) {
+    preloadGooglePayScript();
   }
 
   const existingScript = findScriptElement(scriptUrl, sandbox);

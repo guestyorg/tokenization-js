@@ -189,6 +189,7 @@ export interface GuestyTokenizationV3CardRenderOptions
   paymentMethod?: 'card';
   initialValues?: GuestyTokenizationV3CardInitialValues;
   applePayEnabled?: boolean;
+  appleMerchantId?: string;
   onPaymentMethodChange?: (
     method: GuestyTokenizationV3SelectorPaymentMethod
   ) => void;
@@ -199,6 +200,7 @@ export interface GuestyTokenizationV3AchRenderOptions
   paymentMethod: 'ach';
   initialValues?: GuestyTokenizationV3AchInitialValues;
   applePayEnabled?: never;
+  appleMerchantId?: never;
   onPaymentMethodChange?: never;
 }
 
@@ -390,6 +392,7 @@ export interface LoadScriptOptions {
   sandbox?: boolean;
   version?: 'v1' | 'v2' | 'v3';
   preloadApplePay?: boolean;
+  preloadGooglePay?: boolean;
 }
 
 type NamespaceBasedOnVersion<T extends LoadScriptOptions['version']> =

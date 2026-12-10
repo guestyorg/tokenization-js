@@ -1,21 +1,23 @@
-import { APPLE_PAY_SDK_URL } from './constants';
+import { APPLE_PAY_SDK_URL, GOOGLE_PAY_SDK_URL } from './constants';
 
-export const findApplePayScriptElement = () =>
-  document.querySelector(`script[src="${APPLE_PAY_SDK_URL}"]`);
+const findWalletScriptElement = (url: string) =>
+  document.querySelector(`script[src="${url}"]`);
 
-export const preloadApplePayScript = (): void => {
+const preloadWalletScript = (url: string, crossOrigin?: string): void => {
   if (typeof document === 'undefined') {
     return;
   }
 
-  if (findApplePayScriptElement()) {
+  if (findWalletScriptElement(url)) {
     return;
   }
 
   const script = document.createElement('script');
-  script.src = APPLE_PAY_SDK_URL;
+  script.src = url;
   script.async = true;
-  script.crossOrigin = 'anonymous';
+  if (crossOrigin) {
+    script.crossOrigin = crossOrigin;
+  }
   script.onload = () => {
     script.setAttribute('data-loaded', 'true');
   };
@@ -24,6 +26,15 @@ export const preloadApplePayScript = (): void => {
   };
   document.head.append(script);
 };
+
+export const findApplePayScriptElement = () =>
+  findWalletScriptElement(APPLE_PAY_SDK_URL);
+
+export const preloadApplePayScript = (): void =>
+  preloadWalletScript(APPLE_PAY_SDK_URL, 'anonymous');
+
+export const preloadGooglePayScript = (): void =>
+  preloadWalletScript(GOOGLE_PAY_SDK_URL);
 
 export const findScriptElement = (url: string, sandbox = false) => {
   const scripts = document.querySelectorAll(`script[src="${url}"]`);
