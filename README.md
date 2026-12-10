@@ -42,6 +42,8 @@ Import the `loadScript` function for asynchronously loading the Guesty Tokenizat
 
 - `sandbox` - load the SDK in a sandbox mode
 - `version` - SDK version to load (default: `v1`). Supported values: `v1`, `v2`, `v3`
+- `preloadApplePay` - `v3` only. Starts downloading Apple's Pay JS in parallel with the SDK without blocking `loadScript()`. Equivalent to `data-preload-apple-pay="true"` on the script tag
+- `preloadGooglePay` - `v3` only. Starts downloading Google's Pay JS in parallel with the SDK without blocking `loadScript()`. Equivalent to `data-preload-google-pay="true"` on the script tag
 
 ```js
 loadScript({ sandbox: true, version: 'v3' });
@@ -85,6 +87,12 @@ loadScript({ version: 'v3' })
     );
   });
 ```
+
+## Apple Pay (v3)
+
+v3 supports Apple Pay for partner-hosted checkout pages: a card/Apple Pay selector in the hosted iframe and an Apple Pay button on your page via `guestyTokenization.applePay`.
+
+See the [v3 integration guide](https://github.com/guestyorg/tokenization-js/wiki/v3-Integration) and [v3 API reference](https://github.com/guestyorg/tokenization-js/wiki/v3-Reference) for `render({ applePayEnabled, appleMerchantId })`, `applePay.isAvailable()`, `applePay.mount()`, the wallet token shape, and charging through the Booking Engine instant-charge API.
 
 ## TypeScript Support
 

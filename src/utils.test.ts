@@ -1,4 +1,10 @@
-import { findScriptElement, injectScriptElement } from './utils';
+import { APPLE_PAY_SDK_URL, GOOGLE_PAY_SDK_URL } from './constants';
+import {
+  findScriptElement,
+  injectScriptElement,
+  preloadApplePayScript,
+  preloadGooglePayScript,
+} from './utils';
 
 describe('findScriptElement', () => {
   it('should return null if no script element is found', () => {
@@ -79,5 +85,73 @@ describe('injectScriptElement', () => {
     expect(script.getAttribute('data-env')).toBe('sandbox');
     expect(script.onerror).toBe(onError);
     expect(script.onload).toBe(onSuccess);
+  });
+});
+
+describe('preloadApplePayScript', () => {
+  beforeEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  it('should inject the Apple Pay SDK script once', () => {
+    preloadApplePayScript();
+    preloadApplePayScript();
+
+    const script = document.querySelector(
+      `script[src="${APPLE_PAY_SDK_URL}"]`
+    ) as HTMLScriptElement | null;
+    if (!script) {
+      throw new Error('Apple Pay script not found');
+    }
+    expect(script.async).toBe(true);
+    expect(script.crossOrigin).toBe('anonymous');
+  });
+
+  it('should not inject again after load or error markers', () => {
+    const script = document.createElement('script');
+    script.src = APPLE_PAY_SDK_URL;
+    script.setAttribute('data-error', 'true');
+    document.head.appendChild(script);
+
+    preloadApplePayScript();
+
+    expect(
+      document.querySelectorAll(`script[src="${APPLE_PAY_SDK_URL}"]`)
+    ).toHaveLength(1);
+  });
+});
+
+describe('preloadGooglePayScript', () => {
+  beforeEach(() => {
+    document.head.innerHTML = '';
+  });
+
+  it('should inject the Google Pay SDK script once', () => {
+    preloadGooglePayScript();
+    preloadGooglePayScript();
+
+    const scripts = document.querySelectorAll<HTMLScriptElement>(
+      `script[src="${GOOGLE_PAY_SDK_URL}"]`
+    );
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].async).toBe(true);
+    expect(scripts[0].hasAttribute('crossorigin')).toBe(false);
+  });
+
+  it('should mark the script as loaded or failed', () => {
+    preloadGooglePayScript();
+
+    const script = document.querySelector<HTMLScriptElement>(
+      `script[src="${GOOGLE_PAY_SDK_URL}"]`
+    );
+    if (!script || !script.onload || !script.onerror) {
+      throw new Error('Google Pay script not found');
+    }
+
+    script.onload(new Event('load'));
+    expect(script.getAttribute('data-loaded')).toBe('true');
+
+    script.onerror(new Event('error'));
+    expect(script.getAttribute('data-error')).toBe('true');
   });
 });
