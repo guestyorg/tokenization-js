@@ -321,7 +321,11 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
   };
   onSubmit: (payload: {
     walletToken: ApplePayWalletToken;
-  }) => void | Promise<void | boolean | { success?: boolean }>;
+  }) =>
+    | void
+    | boolean
+    | { success?: boolean }
+    | Promise<void | boolean | { success?: boolean }>;
   onCancel?: () => void;
   onError?: (error: unknown) => void;
   locale?: string;
