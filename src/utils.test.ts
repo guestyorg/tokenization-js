@@ -97,14 +97,12 @@ describe('preloadApplePayScript', () => {
     preloadApplePayScript();
     preloadApplePayScript();
 
-    const script = document.querySelector(
+    const scripts = document.querySelectorAll<HTMLScriptElement>(
       `script[src="${APPLE_PAY_SDK_URL}"]`
-    ) as HTMLScriptElement | null;
-    if (!script) {
-      throw new Error('Apple Pay script not found');
-    }
-    expect(script.async).toBe(true);
-    expect(script.crossOrigin).toBe('anonymous');
+    );
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0].async).toBe(true);
+    expect(scripts[0].crossOrigin).toBe('anonymous');
   });
 
   it('should not inject again when the script is already loaded', () => {
