@@ -300,6 +300,36 @@ describe('loadScript', () => {
     expect(response).toEqual(guestyTokenizationV3Mock);
   });
 
+  it('should preload Google Pay when the v3 script is already loaded', async () => {
+    document.head.innerHTML = `<script src="https://pay.guesty.com/tokenization/v3/init.js"></script>`;
+    window[NAMESPACE] = guestyTokenizationV3Mock;
+
+    const response = await loadScript({
+      version: 'v3',
+      preloadGooglePay: true,
+    });
+
+    expect(preloadGooglePayScriptSpy).toHaveBeenCalledTimes(1);
+    expect(injectScriptElementSpy).not.toHaveBeenCalled();
+    expect(response).toEqual(guestyTokenizationV3Mock);
+  });
+
+  it('should not preload Google Pay for v3 when preloadGooglePay is false', async () => {
+    injectScriptElementSpy.mockImplementation(
+      ({ onSuccess }: utils.InjectScriptElementOptions) => {
+        window[NAMESPACE] = guestyTokenizationV3Mock;
+        process.nextTick(() => onSuccess());
+      }
+    );
+
+    await loadScript({ version: 'v3', preloadGooglePay: false });
+
+    expect(preloadGooglePayScriptSpy).not.toHaveBeenCalled();
+    expect(
+      document.querySelector(`script[src="${GOOGLE_PAY_SDK_URL}"]`)
+    ).toBeNull();
+  });
+
   it.each(['v1', 'v2'] as const)(
     'should not preload Google Pay for %s',
     async (version) => {

@@ -8,7 +8,10 @@ const preloadWalletScript = (url: string, crossOrigin?: string): void => {
     return;
   }
 
-  if (findWalletScriptElement(url)) {
+  const existing = findWalletScriptElement(url);
+  if (existing && existing.getAttribute('data-error') === 'true') {
+    existing.remove();
+  } else if (existing) {
     return;
   }
 
@@ -26,9 +29,6 @@ const preloadWalletScript = (url: string, crossOrigin?: string): void => {
   };
   document.head.append(script);
 };
-
-export const findApplePayScriptElement = () =>
-  findWalletScriptElement(APPLE_PAY_SDK_URL);
 
 export const preloadApplePayScript = (): void =>
   preloadWalletScript(APPLE_PAY_SDK_URL, 'anonymous');

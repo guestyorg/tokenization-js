@@ -124,7 +124,6 @@ interface GuestyTokenizationV3BaseRenderOptions {
   onStatusChange?: (status: boolean) => void;
   styles?: GuestyTokenizationV3Styles;
   lang?: string;
-  initialValues?: never;
   inputsConfig?: {
     [key in TInput]?: {
       label?: string;
@@ -138,7 +137,6 @@ interface GuestyTokenizationV3BaseRenderOptions {
   nameToggleLabel?: string;
   showSupportedCards?: boolean;
   showPciCompliantLink?: boolean;
-  paymentMethod?: never;
 }
 
 interface GuestyTokenizationV3CountryOption {
@@ -182,7 +180,17 @@ export interface GuestyTokenizationV3AchInitialValues
   csc?: never;
 }
 
-export type GuestyTokenizationV3SelectorPaymentMethod = 'card' | 'apple-pay';
+export type GuestyTokenizationV3SelectorPaymentMethod =
+  | 'card'
+  | 'apple-pay'
+  | 'google-pay';
+
+export interface GuestyTokenizationV3GooglePayConfig {
+  environment: 'TEST' | 'PRODUCTION';
+  gateway: string;
+  gatewayMerchantId: string;
+  merchantId?: string;
+}
 
 export interface GuestyTokenizationV3CardRenderOptions
   extends GuestyTokenizationV3BaseRenderOptions {
@@ -190,6 +198,8 @@ export interface GuestyTokenizationV3CardRenderOptions
   initialValues?: GuestyTokenizationV3CardInitialValues;
   applePayEnabled?: boolean;
   appleMerchantId?: string;
+  googlePayEnabled?: boolean;
+  googlePayConfig?: GuestyTokenizationV3GooglePayConfig;
   onPaymentMethodChange?: (
     method: GuestyTokenizationV3SelectorPaymentMethod
   ) => void;
@@ -201,6 +211,8 @@ export interface GuestyTokenizationV3AchRenderOptions
   initialValues?: GuestyTokenizationV3AchInitialValues;
   applePayEnabled?: never;
   appleMerchantId?: never;
+  googlePayEnabled?: never;
+  googlePayConfig?: never;
   onPaymentMethodChange?: never;
 }
 
@@ -333,7 +345,7 @@ export interface GuestyTokenizationV3ApplePayMountOptions {
   buttonType?: string;
   buttonTheme?: 'black' | 'white' | 'white-outline';
   disabled?: boolean;
-  onBeforeStart?: () => boolean;
+  onBeforeStart?: () => boolean | void;
   initiativeContext?: string;
 }
 
@@ -347,6 +359,60 @@ export type GuestyTokenizationV3ApplePayMountResult =
         currency?: string;
         total?: GuestyTokenizationV3ApplePayMountOptions['total'];
         disabled?: boolean;
+      }) => void;
+    };
+
+export interface GooglePayWalletToken {
+  type: 'GOOGLE_PAY';
+  token: {
+    type?: string;
+    description?: string;
+    info?: Record<string, unknown>;
+    tokenizationData: {
+      type: string;
+      token: string;
+    };
+  };
+}
+
+export interface GuestyTokenizationV3GooglePayButtonOptions {
+  buttonColor?: 'default' | 'black' | 'white';
+  buttonType?: string;
+  buttonSizeMode?: 'static' | 'fill';
+  buttonRadius?: number;
+}
+
+export interface GuestyTokenizationV3GooglePayMountOptions {
+  containerId: string;
+  country?: string;
+  currency: string;
+  total: {
+    label: string;
+    amount: string | number;
+  };
+  onSubmit: (payload: {
+    walletToken: GooglePayWalletToken;
+  }) => void | Promise<void>;
+  onCancel?: () => void;
+  onError?: (error: unknown) => void;
+  locale?: string;
+  buttonOptions?: GuestyTokenizationV3GooglePayButtonOptions;
+  disabled?: boolean;
+  onBeforeStart?: () => boolean | void;
+}
+
+export type GuestyTokenizationV3GooglePayMountResult =
+  | { available: false }
+  | {
+      available: true;
+      unmount: () => void;
+      update: (options?: {
+        country?: string;
+        currency?: string;
+        total?: GuestyTokenizationV3GooglePayMountOptions['total'];
+        disabled?: boolean;
+        locale?: string;
+        buttonOptions?: GuestyTokenizationV3GooglePayButtonOptions;
       }) => void;
     };
 
@@ -378,6 +444,13 @@ export interface GuestyTokenizationV3ApplePayNamespace {
   ) => Promise<GuestyTokenizationV3ApplePayMountResult>;
 }
 
+export interface GuestyTokenizationV3GooglePayNamespace {
+  isAvailable: () => Promise<boolean>;
+  mount: (
+    options: GuestyTokenizationV3GooglePayMountOptions
+  ) => Promise<GuestyTokenizationV3GooglePayMountResult>;
+}
+
 export interface GuestyTokenizationV3Namespace {
   render: (options: GuestyTokenizationV3RenderOptions) => Promise<void>;
   destroy: () => void;
@@ -390,6 +463,7 @@ export interface GuestyTokenizationV3Namespace {
   ) => Promise<Record<string, unknown>>;
   getSelectedPaymentMethod: () => GuestyTokenizationV3SelectorPaymentMethod;
   applePay: GuestyTokenizationV3ApplePayNamespace;
+  googlePay: GuestyTokenizationV3GooglePayNamespace;
 }
 
 export interface LoadScriptOptions {
@@ -408,12 +482,12 @@ type NamespaceBasedOnVersion<T extends LoadScriptOptions['version']> =
     ? GuestyTokenizationV3Namespace
     : never;
 
-export function loadScript(
-  options?: LoadScriptOptions
-): Promise<GuestyTokenizationV1Namespace | null>;
 export function loadScript<T extends 'v1' | 'v2' | 'v3'>(
   options: LoadScriptOptions & { version: T }
 ): Promise<NamespaceBasedOnVersion<T> | null>;
+export function loadScript(
+  options?: Omit<LoadScriptOptions, 'version'> & { version?: undefined }
+): Promise<GuestyTokenizationV1Namespace | null>;
 export function loadScript<T extends LoadScriptOptions['version']>(
   options?: LoadScriptOptions & { version?: T }
 ): Promise<NamespaceBasedOnVersion<T> | GuestyTokenizationV1Namespace | null>;

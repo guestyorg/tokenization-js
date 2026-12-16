@@ -107,7 +107,22 @@ describe('preloadApplePayScript', () => {
     expect(script.crossOrigin).toBe('anonymous');
   });
 
-  it('should not inject again after load or error markers', () => {
+  it('should not inject again when the script is already loaded', () => {
+    const script = document.createElement('script');
+    script.src = APPLE_PAY_SDK_URL;
+    script.setAttribute('data-loaded', 'true');
+    document.head.appendChild(script);
+
+    preloadApplePayScript();
+
+    const scripts = document.querySelectorAll(
+      `script[src="${APPLE_PAY_SDK_URL}"]`
+    );
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).toBe(script);
+  });
+
+  it('should replace a script that failed to load', () => {
     const script = document.createElement('script');
     script.src = APPLE_PAY_SDK_URL;
     script.setAttribute('data-error', 'true');
@@ -115,9 +130,12 @@ describe('preloadApplePayScript', () => {
 
     preloadApplePayScript();
 
-    expect(
-      document.querySelectorAll(`script[src="${APPLE_PAY_SDK_URL}"]`)
-    ).toHaveLength(1);
+    const scripts = document.querySelectorAll(
+      `script[src="${APPLE_PAY_SDK_URL}"]`
+    );
+    expect(scripts).toHaveLength(1);
+    expect(scripts[0]).not.toBe(script);
+    expect(scripts[0].hasAttribute('data-error')).toBe(false);
   });
 });
 
